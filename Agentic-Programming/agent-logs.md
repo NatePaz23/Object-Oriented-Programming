@@ -108,6 +108,35 @@ Final results: 40 runtime tests passed, 9 static checks passed, and 0 failures.
 The Evaluator found no unresolved findings. GameUI, Phaser rendering, and
 browser integration remain outside this milestone.
 
+## GameUI milestone
+
+### Developer
+
+- Created `src/GameUI.js` and `tests/game-ui.test.js`.
+- Implemented board display, six color controls, remaining-move display,
+  victory/defeat result display, and restart control.
+- Used dependency injection with a Phaser-like scene adapter so UI behavior is
+  testable without adding a direct Phaser dependency.
+- Delegated all game rules and state changes to GameController.
+
+### Evaluator and Tester
+
+- Evaluator found no confirmed findings and confirmed clear SRP/ISP boundaries.
+- Tester verified mocked rendering, controls, move display, result messages,
+  restart wiring, and regression behavior.
+
+Final results: 53 checks passed and 0 failed:
+
+- Board/Tile: 6
+- FloodFill: 13
+- MoveManager: 6
+- GameController: 15
+- GameUI: 4
+- Static checks: 9
+
+Limitation: no real Phaser/browser rendering was exercised; validation used the
+injected mock adapter.
+
 ## Environment note
 
 In PowerShell, the machine execution policy blocks `npm.ps1`, so `npm test`
