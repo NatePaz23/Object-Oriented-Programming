@@ -20,7 +20,7 @@ public:
     bool isAlive() const;
     void setHitsTaken(int new_hits);
 
-    // New functions
+    
     void setName(string name);
     void updateExpLevel();
     void attack(RPG* opponent);
@@ -33,7 +33,7 @@ public:
     float getexp() const;
     int getlevel() const;
 
-    // Destructor
+    
     ~RPG();
 
 private:
