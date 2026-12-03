@@ -1,0 +1,90 @@
+# Agent Activity Log
+
+This is a task-level activity log for the three configured custom agents. It
+records assignments, actions, findings, corrections, and validation results. It
+does not contain private chain-of-thought.
+
+## Configured agents
+
+| Agent | Configuration | Responsibility |
+|---|---|---|
+| Developer | `.codex/agents/developer.toml` | Implement approved milestones and correct reported issues. |
+| Evaluator | `.codex/agents/evaluator.toml` | Review requirements, architecture, SRP, ISP, and defects without modifying application code. |
+| Tester | `.codex/agents/tester.toml` | Create and execute tests and report actual results without modifying application source. |
+
+Repeated sessions are separate runs of these same three roles. They were used
+for implementation, independent review, testing, and correction loops; they are
+not additional configured agent types.
+
+## Milestone 3: Board and Tile
+
+### Developer
+
+- Created `src/Tile.js` and `src/Board.js`.
+- Implemented private Tile state, Board grid generation, 14x14 dimensions,
+  196 Tile objects, six colors, coordinate lookup, uniform detection, and reset.
+- Kept the implementation independent of Phaser.
+- Corrected public mutable Tile state and public Board grid exposure after review.
+
+### Evaluator
+
+- Initially found two encapsulation issues: public Tile state and publicly
+  replaceable Board grid.
+- Re-review found no unresolved findings after private fields were added.
+
+### Tester
+
+- Added the Board/Tile inspection harness and report.
+- After Node.js was installed, runtime and static validation passed.
+
+Results: 6 runtime tests passed and 9 static checks passed.
+
+## FloodFill milestone
+
+### Developer
+
+- Created `src/FloodFill.js` and `tests/flood-fill.test.js`.
+- Implemented top-left origin, orthogonal traversal, diagonal/disconnected
+  preservation, uniform-board handling, and invalid-input no-ops.
+
+### Evaluator and Tester
+
+- Found that unsupported colors were incorrectly accepted and that the npm test
+  script initially omitted FloodFill tests.
+- Identified a missing direct multi-tile connected-region assertion.
+
+### Developer correction
+
+- Validated requested colors against `Board.COLORS`.
+- Added the missing deterministic connected-region coverage.
+- Updated `package.json` so `npm test` runs Board/Tile, FloodFill, and inspection
+  tests.
+
+Results after correction: 19 runtime tests passed and 9 static checks passed;
+the Evaluator reported no unresolved findings.
+
+## MoveManager milestone
+
+### Developer
+
+- Created `src/MoveManager.js` and `tests/move-manager.test.js`.
+- Implemented 25 initial moves, accepted-move history, one decrement per move,
+  no negative count, defensive history snapshots, nullish-input rejection, and
+  reset behavior.
+
+### Evaluator and Tester
+
+- Found no confirmed defects or regressions.
+- Confirmed the package script includes the MoveManager tests.
+
+Results: 25 runtime tests passed and 9 static checks passed, for 34 total
+checks passed.
+
+## Environment note
+
+In PowerShell, the machine execution policy blocks `npm.ps1`, so `npm test`
+may fail before npm starts. `npm.cmd test` runs the identical configured script
+successfully. This is an environment policy issue, not a project test failure.
+
+The next unimplemented classes are `GameController` and `GameUI`; no work on
+those classes has been performed.
