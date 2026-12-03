@@ -80,6 +80,34 @@ the Evaluator reported no unresolved findings.
 Results: 25 runtime tests passed and 9 static checks passed, for 34 total
 checks passed.
 
+## GameController milestone
+
+### Developer
+
+- Created `src/GameController.js` and `tests/game-controller.test.js`.
+- Integrated Board, FloodFill, and MoveManager while keeping their
+  responsibilities separate.
+- Implemented valid/invalid/current-color selection, move accounting, victory,
+  final-move victory precedence, defeat, terminal-state locking, and restart.
+- Initially exposed a live Board through `getBoard()`.
+
+### Evaluator and Tester
+
+- The Evaluator found that live Board exposure allowed callers to mutate tiles
+  without controller move tracking or terminal-state protection.
+- The Tester confirmed the initial implementation and regressions passed, then
+  the finding was returned to the Developer for correction.
+
+### Developer correction
+
+- Changed `getBoard()` to return a frozen read-only query view whose tile views
+  expose getters only.
+- Added direct restart-after-victory and restart-after-defeat tests.
+
+Final results: 40 runtime tests passed, 9 static checks passed, and 0 failures.
+The Evaluator found no unresolved findings. GameUI, Phaser rendering, and
+browser integration remain outside this milestone.
+
 ## Environment note
 
 In PowerShell, the machine execution policy blocks `npm.ps1`, so `npm test`
