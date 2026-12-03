@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/board-tile.test.js && powershell -NoProfile -ExecutionPolicy Bypass -File tests/milestone3-board-tile-inspection.ps1"
+    "test": "node --test tests/board-tile.test.js tests/flood-fill.test.js && powershell -NoProfile -ExecutionPolicy Bypass -File tests/milestone3-board-tile-inspection.ps1"
   }
 }

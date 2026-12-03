@@ -2,11 +2,7 @@
 
 ## 1. Purpose
 
-The purpose of this project is to develop a browser-based puzzle game called Color Flood using JavaScript and Phaser. The game is inspired by the Phaser Flood Fill Game example.
-
-The player's objective is to transform the entire grid into one color before running out of moves.
-
-The project will apply object-oriented programming principles, including the Single Responsibility Principle (SRP) and Interface Segregation Principle (ISP), through the use of independent classes and specialized AI coding agents.
+The purpose of this project is to develop a browser-based puzzle game called Color Flood using JavaScript and Phaser. The game is inspired by the Phaser Flood Fill Game example.The player's objective is to transform the entire grid into one color before running out of moves.The project will apply object-oriented programming principles, including the Single Responsibility Principle (SRP) and Interface Segregation Principle (ISP), through the use of independent classes and specialized AI coding agents.
 
 ### Reference
 
