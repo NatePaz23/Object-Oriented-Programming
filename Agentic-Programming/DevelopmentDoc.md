@@ -23,6 +23,17 @@ https://phaser.io/oss/examples/v4.1.0/games/flood%20fill/view/flood-fill
 
 Future improvements include difficulty selection, undo functionality and tile animations.
 
+### Main menu and scene flow
+
+The main menu is a proposed milestone. Implementation begins after the human programmer approves this specification.
+
+- On page load, open the main menu and display the **Color Flood** title, a **Start Game** button, and a **How to Play** button.
+- **How to Play** opens a separate instructions screen within `MenuScene`. Explain that choosing a color recolors the region connected to the top-left tile and absorbs adjacent tiles of the chosen color through horizontal or vertical connections. The player wins by making the board one color within 25 moves. Selecting the current color costs no move. A **Back to Menu** button returns to the title screen.
+- **Start Game** switches to `ColorFloodScene` and begins a new game with a randomized 14 × 14 board, 25 moves, empty move history, and an active game state.
+- **Return to Menu** is available throughout gameplay, including after victory or defeat. It ends the current session and switches back to the main menu. The next **Start Game** opens a fresh session.
+- **Restart Game** continues to start a fresh session directly in the gameplay scene.
+- Each scene activates its own controls. When switching scenes, clean up the outgoing scene's input handlers so repeated menu visits leave one set of controls and one response per click.
+
 ### Inputs and outputs
 
 | Inputs | Expected outputs |
@@ -33,6 +44,11 @@ Future improvements include difficulty selection, undo functionality and tile an
 | Uniform board | Victory message appears. |
 | Zero moves with incomplete board | Defeat message appears. |
 | Restart button | Board and move counter reset. |
+| Open the game in a browser | The main menu displays the game title and both menu buttons. |
+| How to Play button | The instructions screen is displayed. |
+| Back to Menu button | The title screen is displayed. |
+| Start Game button | The gameplay scene displays a new board and 25 remaining moves. |
+| Return to Menu button | The gameplay session ends and the title screen is displayed. |
 
 ### Constraints
 
@@ -53,12 +69,56 @@ Future improvements include difficulty selection, undo functionality and tile an
 | FloodFill | Executes the flood-fill algorithm. |
 | MoveManager | Manages the remaining moves and move history. |
 | GameUI | Displays the board, controls and game results. |
+| ColorFloodScene | Hosts the gameplay session, implements the gameplay view used by `GameUI`, draws the board with Phaser, and handles the transition back to the menu. |
+| MenuScene | Displays the title screen and instructions, handles navigation between them, and starts the gameplay scene. |
+
+The browser entry point registers both Phaser scenes and starts `MenuScene` first. `MenuScene` requests the transition to `ColorFloodScene`, which creates the `GameController` and `GameUI` for that session. `ColorFloodScene` handles **Return to Menu** and releases the session when the scene shuts down. `GameUI` continues to use the existing gameplay view contract. The controller and its collaborators continue to enforce the game rules.
+
+### Class diagram
+
+```mermaid
+classDiagram
+    class PhaserScene["Phaser.Scene"]
+    class MenuScene
+    class ColorFloodScene
+    class GameUI
+    class GameplayView {
+        <<interface>>
+        renderBoard(board)
+        renderColorControls(colors, onColorSelected)
+        renderRemainingMoves(remainingMoves)
+        renderResult(gameState)
+        renderRestartControl(onRestart)
+    }
+    class GameController
+    class Board
+    class Tile
+    class FloodFill
+    class MoveManager
+
+    PhaserScene <|-- MenuScene
+    PhaserScene <|-- ColorFloodScene
+    MenuScene ..> ColorFloodScene : Start Game
+    ColorFloodScene ..> MenuScene : Return to Menu
+    ColorFloodScene ..|> GameplayView : implements
+    ColorFloodScene *-- GameUI : creates for session
+    ColorFloodScene ..> GameController : creates for session
+    GameUI ..> GameplayView : renders through
+    GameUI --> GameController : forwards input and reads state
+    GameController *-- Board
+    GameController *-- FloodFill
+    GameController *-- MoveManager
+    FloodFill ..> Board : reads and recolors tiles
+    Board *-- Tile
+```
+
+`GameplayView` represents the existing JavaScript adapter contract. Menu navigation belongs to the Phaser scenes.
 
 ### SOLID principles
 
-**Single Responsibility Principle:** Each class performs a specific task. The flood-fill algorithm, board management, move tracking and graphical interface are separated.
+**Single Responsibility Principle.** `MenuScene` owns menu presentation and navigation. `ColorFloodScene` owns gameplay presentation and the session lifecycle. The existing classes keep their focused responsibilities for game coordination, board management, tiles, flood fill, move tracking, and UI updates.
 
-**Interface Segregation Principle:** Each class receives access only to the methods required for its responsibility. For example, FloodFill uses board-reading and tile-color operations without depending on graphical interface methods.
+**Interface Segregation Principle.** `GameUI` uses the gameplay view's five rendering methods. `MenuScene` uses Phaser scene transitions to start gameplay. `FloodFill` uses board-reading and tile-color operations.
 
 ## 3. Methods of execution and validation
 
@@ -110,5 +170,22 @@ If an issue is identified, it is returned to the Developer for correction and ev
 | Final-move victory | Game registers a victory. |
 | Defeat condition | Defeat message is displayed. |
 | Restart | Game state resets correctly. |
+
+#### Main menu validation
+
+Run the existing automated suite for gameplay regressions and verify the scene flow in a browser.
+
+| Test | Expected result |
+|---|---|
+| Initial browser load and reload | **Color Flood**, **Start Game**, and **How to Play** appear. Gameplay controls are inactive until the player starts. |
+| Open How to Play | The instructions screen explains the objective, top-left origin, orthogonal flood fill, move limit, and free same-color selection. |
+| Back from instructions | **Back to Menu** restores the title screen and both menu buttons. |
+| Start Game | The app switches to `ColorFloodScene`. The board has 196 tiles with valid colors, 25 moves, empty move history, and no result. A valid color choice consumes one move. |
+| Return during an active game | After making a move, **Return to Menu** restores the title screen and hides the board and gameplay controls. |
+| Return after victory and defeat | **Return to Menu** works in each terminal state. The next **Start Game** displays an active game with 25 moves and the result cleared. |
+| Start again after leaving a game | A fresh board and empty move history replace the prior session, and the move counter starts at 25. |
+| Restart in gameplay | **Restart Game** resets the board, moves, history, and result while keeping the gameplay scene active. |
+| Repeat scene transitions | After several menu-to-gameplay round trips, only the active scene's controls respond and each valid color click consumes exactly one move. |
+| Review scene responsibilities | `MenuScene` is a separate Phaser scene. `ColorFloodScene` continues to use `GameUI` for gameplay presentation, and the six existing classes retain their documented responsibilities. |
 
 All test results will be recorded after implementation.
