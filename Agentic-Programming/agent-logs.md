@@ -137,11 +137,79 @@ Final results: 53 checks passed and 0 failed:
 Limitation: no real Phaser/browser rendering was exercised; validation used the
 injected mock adapter.
 
+## Browser integration and Windows test portability milestone
+
+On 2026-12-10, the human programmer approved the completed milestones and
+authorized browser integration, the line-ending fix, and validation.
+
+### Developer
+
+- Added `index.html`, `styles.css`, `src/main.js`, and `src/ColorFloodScene.js`.
+  Phaser draws the board in a canvas. The scene implements the existing `GameUI`
+  adapter and connects it to the color buttons, move counter, result message, and
+  restart button.
+- Pinned Phaser 4.1.0 and added `serve.js` and the `npm.cmd start` script for a
+  loopback server. Dependency resolution is recorded in `package-lock.json`.
+- Normalized CRLF to LF when the static harness reads Board and Tile source.
+  The nine existing assertions are unchanged.
+- Ran `npm.cmd test` with 44 runtime tests and nine static checks passing. Both
+  LF and CRLF fixtures passed all nine static checks independently. JavaScript
+  syntax checks passed. An HTTP smoke test confirmed the entry page and required
+  assets loaded with the expected content types, `HEAD` omitted the body, and
+  the server returned 404 for `AGENTS.md` and 405 for `POST`.
+
+### Evaluator
+
+- Verified the six original class files are unchanged and that the Phaser scene
+  uses the existing five-method `GameUI` interface and read-only board view.
+  Game rules remain in `GameController` and its existing collaborators.
+- Checked the Phaser APIs, asset routes, dependency lock, and static harness.
+  No confirmed findings were reported. `git diff --check` passed.
+
+### Tester
+
+- Ran `npm.cmd test` on Windows with Node 24.11.1 and npm 11.6.2.
+  The result was **44 runtime tests and 9 static checks passed, 0 failed**.
+  The harness also passed 9 of 9 in each of two temporary fixtures, one with
+  LF source files and one with CRLF source files.
+- Wrote a temporary browser runner that uses Edge DevTools to click the page
+  controls and read real Phaser canvas pixels. It tests randomized startup and
+  injects deterministic boards before page load for reproducible game outcomes.
+  The shipped game uses its normal random board generator.
+
+### Browser verification
+
+The coordinating agent ran the Tester's runner against the loopback server in
+headless Microsoft Edge 158.0.4370.61. **9 scenarios passed, 0 failed.**
+
+| Scenario | Observed result |
+| --- | --- |
+| Randomized startup and desktop layout | 196 valid painted tiles, six color buttons, and 25 moves. |
+| 390px viewport | Square board above the controls, no horizontal overflow, and a valid selection left 24 moves. |
+| Same-color and orthogonal fill | Current-color selection left 25 moves. A different color changed exactly the connected tiles, preserved diagonal-only and disconnected tiles, and left 24 moves. |
+| Victory | The board became uniform, the win message appeared, and further color clicks had no effect. |
+| Restart after victory | A fresh board and 25 moves appeared, the result cleared, and a new move worked. |
+| Victory on move 25 | A uniform board at zero moves showed victory. |
+| Defeat | An incomplete board at zero moves showed defeat and further color clicks had no effect. |
+| Restart after defeat | A fresh board and 25 moves appeared, the result cleared, and a new move worked. |
+| Browser and server errors | No browser exceptions, resource-load errors, or server errors. |
+
+The coordinating agent inspected desktop and narrow-viewport captures and
+verified the clean dependency install and `npm.cmd start` from the project.
+
+From the repository root in PowerShell, start the game with these commands.
+
+```powershell
+Set-Location .\Agentic-Programming
+npm.cmd ci
+npm.cmd start
+```
+
+Open `http://127.0.0.1:8000`. Run `npm.cmd test` from `Agentic-Programming` in a
+second terminal or after stopping the server.
+
 ## Environment note
 
 In PowerShell, the machine execution policy blocks `npm.ps1`, so `npm test`
 may fail before npm starts. `npm.cmd test` runs the identical configured script
 successfully. This is an environment policy issue, not a project test failure.
-
-The next unimplemented classes are `GameController` and `GameUI`; no work on
-those classes has been performed.

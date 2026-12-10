@@ -3,8 +3,9 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $tilePath = Join-Path $root "src\Tile.js"
 $boardPath = Join-Path $root "src\Board.js"
-$tile = Get-Content -Raw -LiteralPath $tilePath
-$board = Get-Content -Raw -LiteralPath $boardPath
+# Normalize line endings so the anchored checks work in both LF and CRLF checkouts.
+$tile = (Get-Content -Raw -LiteralPath $tilePath).Replace("`r`n", "`n")
+$board = (Get-Content -Raw -LiteralPath $boardPath).Replace("`r`n", "`n")
 
 $checks = @()
 

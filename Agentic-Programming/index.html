@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14151d">
+    <title>Color Flood</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main class="puzzle">
+      <header class="intro">
+        <h1>Color Flood</h1>
+        <p>Start at the outlined tile. Choose colors to grow your region and fill the board in 25 moves.</p>
+      </header>
+      <div class="play-area">
+        <div class="board-frame">
+          <div id="board" role="img" aria-label="Color Flood board. The starting tile is outlined at the top left."></div>
+        </div>
+        <section class="controls" aria-label="Game controls">
+          <div class="move-counter" aria-live="polite" aria-atomic="true">
+            <span>Moves remaining</span>
+            <strong id="remaining-moves">25</strong>
+          </div>
+          <fieldset id="color-controls" disabled>
+            <legend>Choose a color</legend>
+            <div id="color-buttons" class="palette"></div>
+          </fieldset>
+          <p id="result" class="result" role="status"></p>
+          <button id="restart" class="restart" type="button" disabled>Restart game</button>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

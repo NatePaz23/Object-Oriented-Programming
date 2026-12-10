@@ -1,0 +1,104 @@
+import Phaser from "../node_modules/phaser/dist/phaser.esm.js";
+import GameController from "./GameController.js";
+import GameUI from "./GameUI.js";
+
+const TILE_COLORS = Object.freeze({
+  red: 0xf47977,
+  orange: 0xf3a665,
+  yellow: 0xf4d976,
+  green: 0x7dcb95,
+  blue: 0x70b8e9,
+  purple: 0xb79bef,
+});
+
+const RESULT_MESSAGES = Object.freeze({
+  active: "",
+  victory: "You win! The board is one color.",
+  defeat: "Out of moves. Try a new board!",
+});
+
+/** Draws the board in Phaser and presents the game through native controls. */
+export default class ColorFloodScene extends Phaser.Scene {
+  #tiles;
+  #controls;
+  #palette;
+  #remainingMoves;
+  #result;
+  #restart;
+  #currentColor;
+  #colorButtons = new Map();
+
+  create() {
+    this.#tiles = this.add.graphics();
+    this.#controls = document.getElementById("color-controls");
+    this.#palette = document.getElementById("color-buttons");
+    this.#remainingMoves = document.getElementById("remaining-moves");
+    this.#result = document.getElementById("result");
+    this.#restart = document.getElementById("restart");
+    new GameUI(new GameController(), this);
+  }
+
+  renderBoard(board) {
+    const cellWidth = this.scale.width / board.COLUMNS;
+    const cellHeight = this.scale.height / board.ROWS;
+
+    this.#currentColor = board.getTile(0, 0).getColor();
+    this.#tiles.clear();
+
+    for (let row = 0; row < board.ROWS; row += 1) {
+      for (let column = 0; column < board.COLUMNS; column += 1) {
+        const tile = board.getTile(row, column);
+        const x = column * cellWidth + 2;
+        const y = row * cellHeight + 2;
+        const width = cellWidth - 4;
+        const height = cellHeight - 4;
+
+        this.#tiles.fillStyle(TILE_COLORS[tile.getColor()]);
+        this.#tiles.fillRoundedRect(x, y, width, height, 4);
+
+        // The outline marks the fixed origin of the flooded region.
+        if (row === 0 && column === 0) {
+          this.#tiles.lineStyle(2, 0x191b26);
+          this.#tiles.strokeRoundedRect(x + 3, y + 3, width - 6, height - 6, 2);
+        }
+      }
+    }
+  }
+
+  renderColorControls(colors, onColorSelected) {
+    for (const color of colors) {
+      let button = this.#colorButtons.get(color);
+
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        button.className = "color-button";
+        button.textContent = color;
+        button.style.setProperty("--swatch", `#${TILE_COLORS[color].toString(16)}`);
+        this.#palette.append(button);
+        this.#colorButtons.set(color, button);
+      }
+
+      button.onclick = () => onColorSelected(color);
+      button.setAttribute("aria-pressed", String(color === this.#currentColor));
+    }
+  }
+
+  renderRemainingMoves(remainingMoves) {
+    this.#remainingMoves.textContent = remainingMoves;
+  }
+
+  renderResult(gameState) {
+    const message = RESULT_MESSAGES[gameState];
+    if (this.#result.textContent !== message) {
+      this.#result.textContent = message;
+    }
+    this.#result.dataset.state = gameState;
+    this.#controls.disabled = gameState !== "active";
+  }
+
+  renderRestartControl(onRestart) {
+    this.#restart.disabled = false;
+    this.#restart.onclick = onRestart;
+  }
+}
