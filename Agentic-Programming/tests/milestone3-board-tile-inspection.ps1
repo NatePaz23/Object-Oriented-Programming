@@ -3,9 +3,11 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $tilePath = Join-Path $root "src\Tile.js"
 $boardPath = Join-Path $root "src\Board.js"
+$difficultyPath = Join-Path $root "src\DifficultySettings.js"
 # Normalize line endings so the anchored checks work in both LF and CRLF checkouts.
 $tile = (Get-Content -Raw -LiteralPath $tilePath).Replace("`r`n", "`n")
 $board = (Get-Content -Raw -LiteralPath $boardPath).Replace("`r`n", "`n")
+$difficulty = (Get-Content -Raw -LiteralPath $difficultyPath).Replace("`r`n", "`n")
 
 $checks = @()
 
@@ -38,12 +40,14 @@ Add-Check "Tile exposes the required color and coordinate API" `
   "getRow, getColumn, getColor, and setColor methods exist" `
   "All four methods found"
 
-$moduleConstants = ($board -match '(?m)^const ROWS = 14;$' -and $board -match '(?m)^const COLUMNS = 14;$')
+$normalDefaults = ($difficulty -match 'normal:\s*Object\.freeze\(\{\s*name: "Normal",\s*rows: 14,\s*columns: 14,' -and $difficulty -match 'DEFAULT_DIFFICULTY = DIFFICULTIES\.normal;')
+$moduleConstants = ($board -match 'const \{ rows: ROWS, columns: COLUMNS \} = DEFAULT_DIFFICULTY;' -and $board -match 'constructor\(rows = ROWS, columns = COLUMNS\)')
 $readOnlyExports = ($board -match 'Object\.defineProperties\(Board' -and $board -match 'ROWS: \{ value: ROWS, enumerable: true \}' -and $board -match 'COLUMNS: \{ value: COLUMNS, enumerable: true \}')
-Add-Check "Board dimensions are 14 by 14 and exposed read-only" `
-  ($moduleConstants -and $readOnlyExports -and $board -notmatch 'static ROWS =|static COLUMNS =') `
-  "Module constants ROWS/COLUMNS equal 14 and are exposed without writable descriptors" `
-  "Module constants and Object.defineProperties descriptors found; old static declarations absent"
+$instanceDimensions = ($board -match 'get ROWS\(\)\s*\{\s*return this\.#rows;\s*\}' -and $board -match 'get COLUMNS\(\)\s*\{\s*return this\.#columns;\s*\}' -and $board -notmatch 'set\s+(ROWS|COLUMNS)\s*\(')
+Add-Check "Board defaults to 14 by 14 and exposes read-only dimensions" `
+  ($normalDefaults -and $moduleConstants -and $readOnlyExports -and $instanceDimensions -and $board -notmatch 'static ROWS =|static COLUMNS =') `
+  "Normal supplies the default dimensions, with read-only static defaults and instance getters" `
+  "Normal or default constructor wiring, static descriptors, and instance getters inspected"
 
 $colorsMatch = [regex]::Match($board, 'const COLORS = Object\.freeze\(\[(?<colors>[\s\S]*?)\]\);')
 $colors = @()
@@ -60,10 +64,10 @@ Add-Check "Board grid is encapsulated" `
   "Board uses private #grid and has no public grid assignment" `
   "Private #grid declaration/assignment found; public grid assignment absent"
 
-Add-Check "Grid generation creates a 14x14 set of Tile objects" `
-  ($board -match 'Array\.from\(\{ length: ROWS \}' -and $board -match 'Array\.from\(\{ length: COLUMNS \}' -and $board -match 'new Tile\(row, column, color\)') `
-  "Nested generation uses ROWS/COLUMNS and new Tile(row, column, color)" `
-  "Nested Array.from calls and Tile construction found"
+Add-Check "Grid generation uses the configured dimensions to create Tile objects" `
+  ($board -match 'this\.#rows = rows;' -and $board -match 'this\.#columns = columns;' -and $board -match 'Array\.from\(\{ length: this\.#rows \}' -and $board -match 'Array\.from\(\{ length: this\.#columns \}' -and $board -match 'new Tile\(row, column, color\)') `
+  "Nested generation uses the supplied private dimensions and new Tile(row, column, color)" `
+  "Constructor assignments, nested Array.from calls, and Tile construction inspected"
 
 Add-Check "Invalid coordinates are safely handled" `
   ($board -match 'getTile\(row, column\)' -and $board -match 'this\.#grid\[row\]\?\.\[column\]') `

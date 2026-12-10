@@ -2,7 +2,7 @@ import Board from "./Board.js";
 
 /**
  * Recolors the orthogonally connected region containing the board's top-left
- * tile. The board only needs getTile(row, column), ROWS, and COLUMNS.
+ * tile. The board only needs getTile(row, column) and its current dimensions.
  */
 class FloodFill {
   #board;
@@ -16,8 +16,9 @@ class FloodFill {
    * Invalid boards, colors, and no-op color selections are handled safely.
    */
   fill(color) {
+    const bounds = this.#getBounds();
     if (
-      !this.#hasValidBoard() ||
+      !bounds ||
       typeof color !== "string" ||
       !Board.COLORS.includes(color)
     ) {
@@ -53,27 +54,29 @@ class FloodFill {
 
         tile.setColor(color);
         changedTiles += 1;
-        this.#enqueueNeighbors(row, column, queue, visited);
+        this.#enqueueNeighbors(row, column, bounds, queue, visited);
       }
     }
 
     return changedTiles;
   }
 
-  #hasValidBoard() {
+  #getBounds() {
     const board = this.#board;
-    return (
-      board !== null &&
-      typeof board === "object" &&
-      typeof board.getTile === "function" &&
-      Number.isInteger(board.constructor?.ROWS) &&
-      Number.isInteger(board.constructor?.COLUMNS) &&
-      board.constructor.ROWS > 0 &&
-      board.constructor.COLUMNS > 0
-    );
+    if (!board || typeof board !== "object" || typeof board.getTile !== "function") {
+      return undefined;
+    }
+
+    const rows = board.ROWS ?? board.constructor?.ROWS;
+    const columns = board.COLUMNS ?? board.constructor?.COLUMNS;
+    if (!Number.isInteger(rows) || rows < 1 || !Number.isInteger(columns) || columns < 1) {
+      return undefined;
+    }
+
+    return { rows, columns };
   }
 
-  #enqueueNeighbors(row, column, queue, visited) {
+  #enqueueNeighbors(row, column, { rows, columns }, queue, visited) {
     const neighbors = [
       [row - 1, column],
       [row + 1, column],
@@ -84,9 +87,9 @@ class FloodFill {
     for (const [neighborRow, neighborColumn] of neighbors) {
       if (
         neighborRow >= 0 &&
-        neighborRow < this.#board.constructor.ROWS &&
+        neighborRow < rows &&
         neighborColumn >= 0 &&
-        neighborColumn < this.#board.constructor.COLUMNS
+        neighborColumn < columns
       ) {
         const key = `${neighborRow},${neighborColumn}`;
         if (!visited.has(key)) {

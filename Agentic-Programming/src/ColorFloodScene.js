@@ -34,7 +34,7 @@ export default class ColorFloodScene extends Phaser.Scene {
     super("ColorFloodScene");
   }
 
-  create() {
+  create({ difficulty } = {}) {
     this.#gameplay = document.getElementById("gameplay");
     this.#tiles = this.add.graphics();
     this.#controls = document.getElementById("color-controls");
@@ -45,7 +45,7 @@ export default class ColorFloodScene extends Phaser.Scene {
     this.#returnToMenu = document.getElementById("return-to-menu");
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.#releaseSession, this);
-    new GameUI(new GameController(), this);
+    new GameUI(new GameController(difficulty), this);
 
     this.#returnToMenu.disabled = false;
     this.#returnToMenu.onclick = () => {
@@ -81,8 +81,13 @@ export default class ColorFloodScene extends Phaser.Scene {
   }
 
   renderBoard(board) {
-    const cellWidth = this.scale.width / board.COLUMNS;
-    const cellHeight = this.scale.height / board.ROWS;
+    const cellSize = Math.min(
+      this.scale.width / board.COLUMNS,
+      this.scale.height / board.ROWS,
+    );
+    const left = (this.scale.width - board.COLUMNS * cellSize) / 2;
+    const top = (this.scale.height - board.ROWS * cellSize) / 2;
+    const tileSize = cellSize - 4;
 
     this.#currentColor = board.getTile(0, 0).getColor();
     this.#tiles.clear();
@@ -90,18 +95,16 @@ export default class ColorFloodScene extends Phaser.Scene {
     for (let row = 0; row < board.ROWS; row += 1) {
       for (let column = 0; column < board.COLUMNS; column += 1) {
         const tile = board.getTile(row, column);
-        const x = column * cellWidth + 2;
-        const y = row * cellHeight + 2;
-        const width = cellWidth - 4;
-        const height = cellHeight - 4;
+        const x = left + column * cellSize + 2;
+        const y = top + row * cellSize + 2;
 
         this.#tiles.fillStyle(TILE_COLORS[tile.getColor()]);
-        this.#tiles.fillRoundedRect(x, y, width, height, 4);
+        this.#tiles.fillRoundedRect(x, y, tileSize, tileSize, 4);
 
         // The outline marks the fixed origin of the flooded region.
         if (row === 0 && column === 0) {
           this.#tiles.lineStyle(2, 0x191b26);
-          this.#tiles.strokeRoundedRect(x + 3, y + 3, width - 6, height - 6, 2);
+          this.#tiles.strokeRoundedRect(x + 3, y + 3, tileSize - 6, tileSize - 6, 2);
         }
       }
     }

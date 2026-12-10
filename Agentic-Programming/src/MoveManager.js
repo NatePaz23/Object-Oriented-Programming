@@ -1,4 +1,6 @@
-const INITIAL_MOVES = 25;
+import { DEFAULT_DIFFICULTY } from "./DifficultySettings.js";
+
+const INITIAL_MOVES = DEFAULT_DIFFICULTY.startingMoves;
 
 /**
  * Tracks the moves available to the player and the accepted move history.
@@ -6,10 +8,16 @@ const INITIAL_MOVES = 25;
  * caller; this class only records an already accepted move.
  */
 class MoveManager {
+  #initialMoves;
   #remainingMoves;
   #moveHistory;
 
-  constructor() {
+  constructor(initialMoves = INITIAL_MOVES) {
+    if (!Number.isSafeInteger(initialMoves) || initialMoves < 0) {
+      throw new RangeError("Starting moves must be a nonnegative integer");
+    }
+
+    this.#initialMoves = initialMoves;
     this.reset();
   }
 
@@ -41,7 +49,7 @@ class MoveManager {
   }
 
   reset() {
-    this.#remainingMoves = INITIAL_MOVES;
+    this.#remainingMoves = this.#initialMoves;
     this.#moveHistory = [];
   }
 }

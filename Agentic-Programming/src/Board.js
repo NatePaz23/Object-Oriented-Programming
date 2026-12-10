@@ -1,7 +1,7 @@
+import { DEFAULT_DIFFICULTY } from "./DifficultySettings.js";
 import Tile from "./Tile.js";
 
-const ROWS = 14;
-const COLUMNS = 14;
+const { rows: ROWS, columns: COLUMNS } = DEFAULT_DIFFICULTY;
 const COLORS = Object.freeze([
   "red",
   "orange",
@@ -16,15 +16,34 @@ const COLORS = Object.freeze([
  */
 class Board {
   #grid;
+  #rows;
+  #columns;
 
-  constructor() {
+  constructor(rows = ROWS, columns = COLUMNS) {
+    if (
+      !Number.isSafeInteger(rows) || rows < 1 ||
+      !Number.isSafeInteger(columns) || columns < 1
+    ) {
+      throw new RangeError("Board dimensions must be positive integers");
+    }
+
+    this.#rows = rows;
+    this.#columns = columns;
     this.#grid = [];
     this.generateGrid();
   }
 
+  get ROWS() {
+    return this.#rows;
+  }
+
+  get COLUMNS() {
+    return this.#columns;
+  }
+
   generateGrid() {
-    this.#grid = Array.from({ length: ROWS }, (_, row) =>
-      Array.from({ length: COLUMNS }, (_, column) => {
+    this.#grid = Array.from({ length: this.#rows }, (_, row) =>
+      Array.from({ length: this.#columns }, (_, column) => {
         const color = COLORS[Math.floor(Math.random() * COLORS.length)];
         return new Tile(row, column, color);
       }),

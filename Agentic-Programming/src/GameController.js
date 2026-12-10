@@ -1,4 +1,5 @@
 import Board from "./Board.js";
+import { DEFAULT_DIFFICULTY } from "./DifficultySettings.js";
 import FloodFill from "./FloodFill.js";
 import MoveManager from "./MoveManager.js";
 
@@ -13,13 +14,20 @@ const GAME_STATES = Object.freeze({
  * This class contains game rules but no rendering or Phaser dependencies.
  */
 class GameController {
+  #difficulty;
   #board;
   #floodFill;
   #moveManager;
   #state;
   #boardView;
 
-  constructor() {
+  constructor(difficulty = DEFAULT_DIFFICULTY) {
+    const settings = { ...difficulty };
+    if (!Number.isSafeInteger(settings.startingMoves) || settings.startingMoves < 1) {
+      throw new RangeError("Game difficulty must allow a positive number of moves");
+    }
+
+    this.#difficulty = Object.freeze(settings);
     this.restart();
   }
 
@@ -72,9 +80,10 @@ class GameController {
   }
 
   restart() {
-    this.#board = new Board();
+    const { rows, columns, startingMoves } = this.#difficulty;
+    this.#board = new Board(rows, columns);
     this.#floodFill = new FloodFill(this.#board);
-    this.#moveManager = new MoveManager();
+    this.#moveManager = new MoveManager(startingMoves);
     this.#state = GAME_STATES.ACTIVE;
     this.#boardView = this.#createBoardView();
   }
@@ -102,8 +111,8 @@ class GameController {
     };
 
     Object.defineProperties(view, {
-      ROWS: { value: Board.ROWS, enumerable: true },
-      COLUMNS: { value: Board.COLUMNS, enumerable: true },
+      ROWS: { value: board.ROWS, enumerable: true },
+      COLUMNS: { value: board.COLUMNS, enumerable: true },
       COLORS: { value: Board.COLORS, enumerable: true },
     });
 

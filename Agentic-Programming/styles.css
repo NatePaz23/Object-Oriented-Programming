@@ -55,6 +55,33 @@ body {
   gap: 0.5rem;
 }
 
+.difficulty-setting {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.difficulty-setting label {
+  font-weight: 600;
+}
+
+.difficulty-setting select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: #252837;
+  color: inherit;
+  font: inherit;
+}
+
+.difficulty-setting p {
+  margin: 0;
+  color: #c5c7d3;
+  font-size: 0.9rem;
+}
+
 #instructions-title {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3rem);
@@ -90,10 +117,14 @@ body {
 }
 
 #board {
+  position: relative;
   aspect-ratio: 1;
 }
 
 #board canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
 }
 
@@ -147,7 +178,8 @@ button {
   font-weight: 600;
 }
 
-button:focus-visible {
+button:focus-visible,
+select:focus-visible {
   outline: 2px solid #f7f4eb;
   outline-offset: 2px;
 }

@@ -17,6 +17,11 @@
             <h1 id="menu-title" tabindex="-1">Color Flood</h1>
           </header>
           <div class="menu-actions">
+            <div class="difficulty-setting">
+              <label for="difficulty">Difficulty</label>
+              <select id="difficulty" aria-describedby="difficulty-details" autocomplete="off" disabled></select>
+              <p id="difficulty-details"></p>
+            </div>
             <button id="start-game" class="primary-button" type="button" disabled>Start Game</button>
             <button id="how-to-play" class="secondary-button" type="button" disabled>How to Play</button>
           </div>
@@ -24,14 +29,14 @@
         <section id="instructions-screen" aria-labelledby="instructions-title" hidden>
           <h1 id="instructions-title" tabindex="-1">How to Play</h1>
           <p>Start at the outlined tile in the top-left corner. Choose a color to recolor the region connected to that tile. Your region absorbs matching tiles that touch it horizontally or vertically.</p>
-          <p>Make the entire board one color in 25 moves or fewer to win. Choosing your current color costs no move.</p>
+          <p>Make the entire board one color within the move limit for your difficulty. Choosing your current color costs no move.</p>
           <button id="back-to-menu" class="secondary-button" type="button" disabled>Back to Menu</button>
         </section>
       </div>
       <section id="gameplay" aria-labelledby="gameplay-title" hidden>
         <header class="intro">
           <h1 id="gameplay-title" tabindex="-1">Color Flood</h1>
-          <p>Start at the outlined tile. Choose colors to grow your region and fill the board in 25 moves.</p>
+          <p>Start at the outlined tile. Choose colors to grow your region and make the board one color.</p>
         </header>
         <div class="play-area">
           <div class="board-frame">
@@ -40,7 +45,7 @@
           <section class="controls" aria-label="Game controls">
             <div class="move-counter" aria-live="polite" aria-atomic="true">
               <span>Moves remaining</span>
-              <strong id="remaining-moves">25</strong>
+              <strong id="remaining-moves"></strong>
             </div>
             <fieldset id="color-controls" disabled>
               <legend>Choose a color</legend>

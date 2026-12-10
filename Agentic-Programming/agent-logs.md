@@ -251,6 +251,64 @@ On 2026-12-10, the human programmer approved the main-menu specification in
   or resource-load errors. Menu, instructions, and gameplay screenshots were
   inspected.
 
+## Difficulty selection milestone
+
+On 2026-12-10, the human programmer approved the second major revision defined
+in `DevelopmentDoc.md` at commit `2139a01`.
+
+### Developer
+
+- Added immutable Easy (8 × 8, 20 moves), Normal (14 × 14, 25 moves), and Hard
+  (18 × 18, 30 moves) presets. Connected the main-menu selector to Phaser scene
+  data with Normal as the default on page load.
+- Passed the selected settings through `GameController`, which gives `Board`
+  its dimensions and `MoveManager` its starting allowance. Restart retains
+  those settings. Flood fill uses the active board's bounds and still accepts
+  the existing fixture interface. `Tile` and the `GameUI` adapter are unchanged.
+- Sized the Phaser board from its actual dimensions and kept controls usable
+  on resize. Returning to the menu keeps the selection for the current page.
+- Updated the two dimension-related static checks for the configurable Board.
+  Verified 44 existing runtime tests and nine static checks, with the latter
+  also passing separately on LF and CRLF fixtures. Moved the npm test command
+  to Node's test discovery so new test files run with the suite.
+
+### Evaluator and correction
+
+- Verified the three presets, scene routing, restart behavior, rendering
+  inputs, and the existing separation of presentation and game rules. A
+  targeted Hard-board check verified that an orthogonally connected path
+  reaches the bottom-right tile while a disconnected tile stays unchanged.
+- Found that passing a custom configuration with zero starting moves could
+  start an active game and allow a rejected move to recolor a tile. The three
+  menu presets were unaffected. The Developer corrected the controller to
+  reject invalid starting allowances before generating the board and to hold a
+  frozen snapshot of the selected settings across restarts.
+- Re-reviewed the correction. Invalid move counts were rejected before any
+  board generation, and the Normal default and positive custom settings still
+  worked. No unresolved findings remained.
+
+### Tester and browser verification
+
+- Added 21 deterministic checks in `tests/difficulty.test.js`. These cover the
+  three immutable presets, exact dimensions and tile counts, dynamic flood-fill
+  bounds, unchanged palette and move rules, final-move victory, defeat, and
+  difficulty-preserving restart. They also cover the corrected constructor
+  boundary and the fixed settings snapshot.
+- Ran `npm.cmd test` on Windows with Node 24.11.1. **65 runtime tests and nine
+  static checks passed, with zero failures.** The total includes all 44 original
+  runtime tests.
+- Verified the app in isolated headless Microsoft Edge 158.0.4370.61.
+  **11 difficulty scenarios, 10 main-menu regressions, and nine gameplay
+  regressions passed, with zero failures.** This included default Normal,
+  choosing levels with the keyboard, starting a fresh game after switching
+  difficulties, exact painted tiles and move limits, win and loss messages at
+  zero moves, and restart at each level. Each board fit at 1100 px and 390 px
+  during live resizing, and a color selection at the narrow width registered
+  once. No browser exceptions or resource-load errors were reported.
+- Inspected captures of the selector and the Hard board at both widths.
+  Reloaded the local server on port 8000 and verified the page and new preset
+  module were served successfully.
+
 ## Environment note
 
 In PowerShell, the machine execution policy blocks `npm.ps1`, so `npm test`
