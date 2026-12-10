@@ -208,6 +208,49 @@ npm.cmd start
 Open `http://127.0.0.1:8000`. Run `npm.cmd test` from `Agentic-Programming` in a
 second terminal or after stopping the server.
 
+## Main menu milestone
+
+On 2026-12-10, the human programmer approved the main-menu specification in
+`DevelopmentDoc.md` at commit `c5cdec5` and authorized implementation.
+
+### Developer
+
+- Added `MenuScene` for the title and How to Play screens. Registered it as
+  the first Phaser scene and added its module to the server's asset routes.
+- Connected Start Game and Return to Menu to Phaser scene transitions. The
+  gameplay scene creates a fresh `GameController` and `GameUI` on entry. Both
+  scenes disable outgoing controls and clear input handlers on shutdown.
+- Kept Restart Game within gameplay and Return to Menu available after either
+  result. Updated the HTML and styling for the menu and gameplay buttons.
+- Ran `npm.cmd test` with 44 runtime tests and nine static checks passing.
+  The changed JavaScript modules passed `node --check`. An HTTP smoke test
+  confirmed the entry page and both scene modules were served successfully.
+
+### Evaluator
+
+- Verified scene registration, Phaser transition and shutdown behavior, fresh
+  gameplay state, and the separation between menu, presentation, and game rules.
+- Confirmed that the six existing OOP classes and `GameUI` view contract are
+  unchanged. No confirmed findings were reported. `git diff --check` passed.
+
+### Tester and browser verification
+
+- The Tester independently ran `npm.cmd test`. **44 runtime tests and nine
+  static checks passed, with zero failures.**
+- The Tester wrote a temporary Edge DevTools runner and the coordinating agent
+  executed it. **10 main-menu scenarios passed, with zero failures** in headless
+  Edge 158.0.4370.61. The run verified startup and reload, instructions and Back
+  navigation, a randomized 196-tile board on Start, and a fresh session when
+  returning from an active game, victory, or defeat. It also verified that
+  Restart Game stays in gameplay, four repeated visits each accept one move per
+  click, inactive handlers are cleared, and all three views fit at 390 px.
+- The coordinating agent reran the previous gameplay browser checks through
+  Start Game. **Nine regression scenarios passed, with zero failures**, including
+  orthogonal flood fill, terminal-state input locking, final-move victory, and
+  restart after both outcomes. Both browser runs reported no browser exceptions
+  or resource-load errors. Menu, instructions, and gameplay screenshots were
+  inspected.
+
 ## Environment note
 
 In PowerShell, the machine execution policy blocks `npm.ps1`, so `npm test`

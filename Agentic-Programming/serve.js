@@ -9,6 +9,7 @@ const assets = new Map([
   ["/index.html", "text/html; charset=utf-8"],
   ["/styles.css", "text/css; charset=utf-8"],
   ["/src/main.js", javaScript],
+  ["/src/MenuScene.js", javaScript],
   ["/src/ColorFloodScene.js", javaScript],
   ["/src/GameUI.js", javaScript],
   ["/src/GameController.js", javaScript],

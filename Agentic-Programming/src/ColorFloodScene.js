@@ -19,23 +19,65 @@ const RESULT_MESSAGES = Object.freeze({
 
 /** Draws the board in Phaser and presents the game through native controls. */
 export default class ColorFloodScene extends Phaser.Scene {
+  #gameplay;
   #tiles;
   #controls;
   #palette;
   #remainingMoves;
   #result;
   #restart;
+  #returnToMenu;
   #currentColor;
   #colorButtons = new Map();
 
+  constructor() {
+    super("ColorFloodScene");
+  }
+
   create() {
+    this.#gameplay = document.getElementById("gameplay");
     this.#tiles = this.add.graphics();
     this.#controls = document.getElementById("color-controls");
     this.#palette = document.getElementById("color-buttons");
     this.#remainingMoves = document.getElementById("remaining-moves");
     this.#result = document.getElementById("result");
     this.#restart = document.getElementById("restart");
+    this.#returnToMenu = document.getElementById("return-to-menu");
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.#releaseSession, this);
     new GameUI(new GameController(), this);
+
+    this.#returnToMenu.disabled = false;
+    this.#returnToMenu.onclick = () => {
+      this.#disableControls();
+      this.scene.start("MenuScene");
+    };
+
+    this.#gameplay.hidden = false;
+    this.scale.getParentBounds();
+    this.scale.refresh();
+    document.getElementById("gameplay-title").focus();
+  }
+
+  #disableControls() {
+    this.#controls.disabled = true;
+    this.#restart.disabled = true;
+    this.#returnToMenu.disabled = true;
+  }
+
+  #releaseSession() {
+    this.#gameplay.hidden = true;
+    this.#disableControls();
+    this.#restart.onclick = null;
+    this.#returnToMenu.onclick = null;
+    for (const button of this.#colorButtons.values()) {
+      button.onclick = null;
+    }
+    this.#palette.replaceChildren();
+    this.#colorButtons.clear();
+    this.#result.textContent = "";
+    delete this.#result.dataset.state;
+    this.#tiles = undefined;
   }
 
   renderBoard(board) {

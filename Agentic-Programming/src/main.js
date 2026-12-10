@@ -1,5 +1,6 @@
 import Phaser from "../node_modules/phaser/dist/phaser.esm.js";
 import ColorFloodScene from "./ColorFloodScene.js";
+import MenuScene from "./MenuScene.js";
 
 new Phaser.Game({
   type: Phaser.CANVAS,
@@ -12,5 +13,5 @@ new Phaser.Game({
     width: 504,
     height: 504,
   },
-  scene: ColorFloodScene,
+  scene: [MenuScene, ColorFloodScene],
 });
