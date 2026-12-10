@@ -51,7 +51,6 @@
               <legend>Choose a color</legend>
               <div id="color-buttons" class="palette"></div>
             </fieldset>
-            <p id="result" class="result" role="status"></p>
             <div class="game-actions">
               <button id="restart" class="primary-button" type="button" disabled>Restart Game</button>
               <button id="return-to-menu" class="secondary-button" type="button" disabled>Return to Menu</button>
@@ -59,6 +58,27 @@
           </section>
         </div>
       </section>
+      <dialog id="result" class="result-popup" aria-labelledby="result-title" aria-describedby="result-summary">
+        <h2 id="result-title"></h2>
+        <dl id="result-summary" class="result-summary">
+          <div>
+            <dt>Difficulty</dt>
+            <dd id="result-difficulty"></dd>
+          </div>
+          <div>
+            <dt>Moves used</dt>
+            <dd id="result-moves-used"></dd>
+          </div>
+          <div>
+            <dt>Moves remaining</dt>
+            <dd id="result-moves-remaining"></dd>
+          </div>
+        </dl>
+        <div class="game-actions">
+          <button id="play-again" class="primary-button" type="button" autofocus>Play Again</button>
+          <button id="result-main-menu" class="secondary-button" type="button">Main Menu</button>
+        </div>
+      </dialog>
     </main>
   </body>
 </html>

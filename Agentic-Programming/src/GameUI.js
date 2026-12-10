@@ -5,7 +5,7 @@
  * - renderBoard(board)
  * - renderColorControls(colors, onColorSelected)
  * - renderRemainingMoves(remainingMoves)
- * - renderResult(gameState)
+ * - renderResult(gameState, summary)
  * - renderRestartControl(onRestart)
  *
  * The adapter owns presentation. GameUI only forwards input to the controller
@@ -39,8 +39,11 @@ class GameUI {
       (color) => this.handleColorSelection(color),
     );
     this.#scene.renderRemainingMoves(this.#controller.getRemainingMoves());
-    this.#scene.renderResult(this.#controller.getGameState());
     this.#scene.renderRestartControl(() => this.handleRestart());
+    this.#scene.renderResult(
+      this.#controller.getGameState(),
+      this.#controller.getResultSummary?.() ?? null,
+    );
   }
 
   /** Forward a color selection to the controller and refresh the display. */

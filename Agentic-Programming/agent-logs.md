@@ -309,6 +309,27 @@ in `DevelopmentDoc.md` at commit `2139a01`.
   Reloaded the local server on port 8000 and verified the page and new preset
   module were served successfully.
 
+## End-of-game results pop-up milestone
+
+On 2026-12-10, the human programmer approved the third major revision.
+
+- The Developer added `GameResultPopup` as a dedicated presenter. The
+  controller supplies an immutable summary, and the gameplay scene locks
+  background controls and routes Play Again and Main Menu through the
+  existing restart and navigation flows.
+- The Evaluator verified result precedence, summary totals, focus handling,
+  duplicate prevention, and action cleanup. No confirmed findings remained.
+- The coordinating agent ran nine gameplay regressions in headless Edge.
+  All nine passed, including final-move victory and Play Again after both
+  outcomes. The updated app and popup module were served on port 8000.
+- The Tester added five deterministic result tests. The full suite passed
+  70 JavaScript tests and nine static checks with zero failures.
+- The Tester's browser suite passed all 13 scenarios in headless Edge after
+  correcting the test waits and keyboard event simulation. Coverage included
+  victory and defeat summaries across all difficulty levels, final-move
+  victory, single-popup behavior, blocked background input, keyboard focus
+  and Play Again activation, both navigation actions, and narrow-screen fit.
+
 ## Environment note
 
 In PowerShell, the machine execution policy blocks `npm.ps1`, so `npm test`

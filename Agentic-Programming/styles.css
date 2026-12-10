@@ -98,6 +98,10 @@ body {
   gap: 0.5rem;
 }
 
+.controls .game-actions {
+  margin-top: 1.25rem;
+}
+
 .play-area {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 17rem);
@@ -219,16 +223,52 @@ button:disabled {
   opacity: 0.62;
 }
 
-.result {
-  min-height: 2.8em;
-  margin: 0.75rem 0;
-  color: #ffdb91;
-  font-size: 0.95rem;
-  line-height: 1.4;
+.result-popup {
+  width: min(100% - 2rem, 25rem);
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--panel);
+  color: inherit;
 }
 
-.result[data-state="victory"] {
+.result-popup::backdrop {
+  background: rgb(9 10 16 / 72%);
+}
+
+.result-popup h2 {
+  margin: 0 0 1.25rem;
+  color: #ffdb91;
+  font-size: clamp(2rem, 7vw, 3rem);
+  letter-spacing: -0.045em;
+}
+
+.result-popup[data-state="victory"] h2 {
   color: #b8ebad;
+}
+
+.result-summary {
+  margin: 0 0 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.result-summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-summary dt {
+  color: #c5c7d3;
+}
+
+.result-summary dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .primary-button,

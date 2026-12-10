@@ -12,6 +12,7 @@ const assets = new Map([
   ["/src/MenuScene.js", javaScript],
   ["/src/ColorFloodScene.js", javaScript],
   ["/src/DifficultySettings.js", javaScript],
+  ["/src/GameResultPopup.js", javaScript],
   ["/src/GameUI.js", javaScript],
   ["/src/GameController.js", javaScript],
   ["/src/Board.js", javaScript],

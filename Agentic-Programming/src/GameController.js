@@ -79,6 +79,21 @@ class GameController {
     return this.#state;
   }
 
+  getResultSummary() {
+    if (this.#state === GAME_STATES.ACTIVE) {
+      return null;
+    }
+
+    const { name, startingMoves } = this.#difficulty;
+    const movesRemaining = this.getRemainingMoves();
+    return Object.freeze({
+      outcome: this.#state,
+      difficulty: name,
+      movesUsed: startingMoves - movesRemaining,
+      movesRemaining,
+    });
+  }
+
   restart() {
     const { rows, columns, startingMoves } = this.#difficulty;
     this.#board = new Board(rows, columns);

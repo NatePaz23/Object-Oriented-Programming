@@ -1,5 +1,6 @@
 import Phaser from "../node_modules/phaser/dist/phaser.esm.js";
 import GameController from "./GameController.js";
+import GameResultPopup from "./GameResultPopup.js";
 import GameUI from "./GameUI.js";
 
 const TILE_COLORS = Object.freeze({
@@ -11,12 +12,6 @@ const TILE_COLORS = Object.freeze({
   purple: 0xb79bef,
 });
 
-const RESULT_MESSAGES = Object.freeze({
-  active: "",
-  victory: "You win! The board is one color.",
-  defeat: "Out of moves. Try a new board!",
-});
-
 /** Draws the board in Phaser and presents the game through native controls. */
 export default class ColorFloodScene extends Phaser.Scene {
   #gameplay;
@@ -24,8 +19,9 @@ export default class ColorFloodScene extends Phaser.Scene {
   #controls;
   #palette;
   #remainingMoves;
-  #result;
+  #resultPopup;
   #restart;
+  #restartGame;
   #returnToMenu;
   #currentColor;
   #colorButtons = new Map();
@@ -40,17 +36,17 @@ export default class ColorFloodScene extends Phaser.Scene {
     this.#controls = document.getElementById("color-controls");
     this.#palette = document.getElementById("color-buttons");
     this.#remainingMoves = document.getElementById("remaining-moves");
-    this.#result = document.getElementById("result");
+    this.#resultPopup = new GameResultPopup(document.getElementById("result"));
     this.#restart = document.getElementById("restart");
     this.#returnToMenu = document.getElementById("return-to-menu");
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.#releaseSession, this);
     new GameUI(new GameController(difficulty), this);
 
-    this.#returnToMenu.disabled = false;
     this.#returnToMenu.onclick = () => {
-      this.#disableControls();
-      this.scene.start("MenuScene");
+      if (!this.#returnToMenu.disabled) {
+        this.#openMenu();
+      }
     };
 
     this.#gameplay.hidden = false;
@@ -59,24 +55,30 @@ export default class ColorFloodScene extends Phaser.Scene {
     document.getElementById("gameplay-title").focus();
   }
 
-  #disableControls() {
-    this.#controls.disabled = true;
-    this.#restart.disabled = true;
-    this.#returnToMenu.disabled = true;
+  #setGameplayInputEnabled(enabled) {
+    this.#gameplay.inert = !enabled;
+    this.#controls.disabled = !enabled;
+    this.#restart.disabled = !enabled;
+    this.#returnToMenu.disabled = !enabled;
+  }
+
+  #openMenu() {
+    this.#setGameplayInputEnabled(false);
+    this.scene.start("MenuScene");
   }
 
   #releaseSession() {
     this.#gameplay.hidden = true;
-    this.#disableControls();
+    this.#setGameplayInputEnabled(false);
+    this.#resultPopup.dismiss();
     this.#restart.onclick = null;
+    this.#restartGame = undefined;
     this.#returnToMenu.onclick = null;
     for (const button of this.#colorButtons.values()) {
       button.onclick = null;
     }
     this.#palette.replaceChildren();
     this.#colorButtons.clear();
-    this.#result.textContent = "";
-    delete this.#result.dataset.state;
     this.#tiles = undefined;
   }
 
@@ -124,7 +126,7 @@ export default class ColorFloodScene extends Phaser.Scene {
         this.#colorButtons.set(color, button);
       }
 
-      button.onclick = () => onColorSelected(color);
+      button.onclick = () => !this.#controls.disabled && onColorSelected(color);
       button.setAttribute("aria-pressed", String(color === this.#currentColor));
     }
   }
@@ -133,17 +135,23 @@ export default class ColorFloodScene extends Phaser.Scene {
     this.#remainingMoves.textContent = remainingMoves;
   }
 
-  renderResult(gameState) {
-    const message = RESULT_MESSAGES[gameState];
-    if (this.#result.textContent !== message) {
-      this.#result.textContent = message;
+  renderResult(gameState, summary) {
+    const active = gameState === "active";
+    this.#setGameplayInputEnabled(active);
+
+    if (active) {
+      this.#resultPopup.dismiss();
+      return;
     }
-    this.#result.dataset.state = gameState;
-    this.#controls.disabled = gameState !== "active";
+
+    this.#resultPopup.show(summary, () => {
+      this.#restartGame();
+      document.getElementById("gameplay-title").focus();
+    }, () => this.#openMenu());
   }
 
   renderRestartControl(onRestart) {
-    this.#restart.disabled = false;
-    this.#restart.onclick = onRestart;
+    this.#restartGame = onRestart;
+    this.#restart.onclick = () => !this.#restart.disabled && onRestart();
   }
 }
